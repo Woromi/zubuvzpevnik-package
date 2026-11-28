@@ -811,6 +811,13 @@ is put *before* `setup` on the TeX side (not into the Lua string), so
 chords and gets that one in front. TeX then leaves out the `\chordsoff`, so the
 chord shows wherever chords show — a lyrics-only book still hides it.
 
+**Hidden on large paper.** `\hideonlargepaper` is a no-op macro; the capture
+looks for its detokenized spelling in the stored string (`\in@`) and, on large
+paper, stores the chorus without typesetting it. The full `\insertchorus` checks
+the same string, the reminder does not: the marker is setup on a line of its own,
+which the reminder skips. In the environment form `\endchorus` is let to `\relax`
+for the `\end{chorus}` handed back, since no chorus was opened.
+
 **Numbered choruses.** `\beginchorus[n]` reads its bracket with `\@ifnextchar`
 *before* the grab switches catcodes, and records `n` in `\zub@chorusnum`. After
 the capture the string is also copied, globally, to

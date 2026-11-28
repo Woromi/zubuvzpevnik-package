@@ -321,6 +321,7 @@ The boolean `\iflargepaper` (true in the A4 class, false in the A5 booklet) driv
 |---------------|--------|
 | `\smalleronsmallpage[frac]` | Shrinks its line on small paper only (default factor `0.5`). The A5 body is already 9 pt, so the bare form gives 8 pt — see [the A5 body size](docs/internals.md#the-a5-body-size). |
 | `\chordsoffonsmallpage` | Inside a part: keeps its chords on large paper, drops them on small. |
+| `\hideonlargepaper` | At the top of a chorus: on large paper the chorus is not printed (neither by `\insertchorus`), but `\insertchorus*` reminders still are — for a chorus a LilyPond score already shows with its words. |
 | `\multivoiceinlineonsmallpage` | Second voice inline, `main (second)`, on small paper only; large paper keeps it stacked. |
 | `\begin{narrowonlargepaper} … \end{...}` | On large paper, sets the content in a narrower (80 %) column; full width otherwise. |
 | `\narrowtextnote{…}` | A `\textnote` wrapped in `narrowonlargepaper`. |
