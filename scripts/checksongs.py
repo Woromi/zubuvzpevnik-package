@@ -76,7 +76,7 @@ def has_fingers(fingering):
 
 # --- What counts as a song key ---------------------------------------------
 # This repo's keys plus the songs built-ins; anything else is a possible typo.
-CUSTOM_KEYS = {"lang", "key", "tun", "tem", "met", "cap", "ori", "chr", "src", "pap", "tags"}
+CUSTOM_KEYS = {"lang", "key", "tun", "tem", "met", "cap", "str", "ori", "chr", "src", "pap", "tags"}
 BUILTIN_KEYS = {"by", "cr", "li", "index", "ititle"}
 KNOWN_KEYS = CUSTOM_KEYS | BUILTIN_KEYS
 
@@ -88,6 +88,10 @@ RECOMMENDED_TINWHISTLE = ["key", "tem"]  # instrumental: lang/tun not expected
 # met={3/4} and cap={2}; see zubuvzpevnik/feature/metadata.cfg.
 METER_VALUE = re.compile(r"\d+/\d+")
 CAPO_VALUE = re.compile(r"\d+")
+# \strum[label]{D-DU-UDU}, alone or in str={}; the rules of zubuvzpevnik/lua/strum.lua.
+STRUM = re.compile(r"\\strum(?:\[[^\]]*\])?\{([^}]*)\}")
+STRUM_UNIT = re.compile(r"(.*?)\s*/\s*(\d+)\s*")
+STRUM_STROKES = re.compile(r"[DUx-]+")
 # A measure bar; the first one in a song shows met, or nothing without it.
 MEASURE_BAR = re.compile(r"(?<!\\)\|")
 
@@ -326,6 +330,42 @@ def song_kind(path):
     return "tinwhistle" if "tinwhistle" in path.parts else "chords"
 
 
+def strum_measure(unit, met):
+    """Strokes per measure of a str pattern in 1/unit notes, or None if unknown."""
+    if not met:
+        return None
+    num, den = (int(x) for x in met.split("/"))
+    if den == 0 or den > unit:
+        return None
+    return num * (unit // den)
+
+
+def check_strum(text, met):
+    """Issues for every \\strum pattern in the song; met is its valid meter or ''."""
+    issues = []
+    for m in STRUM.finditer(text):
+        written = m.group(1).strip()
+        pattern, unit = written, 8
+        if (u := STRUM_UNIT.fullmatch(written)):
+            pattern, unit = u.group(1), int(u.group(2))
+        pattern = re.sub(r"\s", "", pattern)
+        line = text.count("\n", 0, m.start()) + 1
+        if unit not in (8, 16):
+            issues.append(Issue(Severity.ERROR, "bad-strum",
+                                f"\\strum{{{written}}} has /{unit}; only /16 is known", line))
+            continue
+        if not STRUM_STROKES.fullmatch(pattern):
+            issues.append(Issue(Severity.ERROR, "bad-strum",
+                                f"\\strum{{{written}}} is not a pattern of D U x -", line))
+            continue
+        slots = strum_measure(unit, met)
+        if slots and len(pattern) % slots:
+            issues.append(Issue(Severity.WARN, "strum-length",
+                                f"\\strum{{{written}}} has {len(pattern)} strokes, not a whole "
+                                f"number of {met} measures of {slots}", line))
+    return issues
+
+
 def check_song(path, info):
     """Return the list of Issues for one parsed song."""
     issues = []
@@ -376,6 +416,7 @@ def check_song(path, info):
     cap = keys.get("cap", "").strip()
     if "cap" in keys and not CAPO_VALUE.fullmatch(cap):
         issues.append(Issue(Severity.ERROR, "bad-capo", f"cap={{{cap}}} is not a fret number like cap={{2}}"))
+    issues.extend(check_strum(info["text"], met if METER_VALUE.fullmatch(met) else ""))
     # A song whose meter changes states each one with \meter in the body.
     if ("met" not in keys and "\\meter{" not in info["text"]
             and song_kind(path) != "tinwhistle" and MEASURE_BAR.search(info["text"])):

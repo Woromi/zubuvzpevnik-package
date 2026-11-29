@@ -396,6 +396,26 @@ it did, we would be using its version instead of a second one — and each is a
 some other package is a build error naming the macro rather than a silent
 override. Renaming to `\zub@…` is the fix if one ever turns up.
 
+### Strumming
+
+`\strum[label]{pattern}` hands the pattern to `lua/strum.lua`, which validates it
+and prints each stroke as a fixed-width box, so the timing reads from the
+spacing, with a small gap after each beat. Lua because walking a string
+character by character is what TeX macros do worst. It prints with the
+`@`-letter catcode table, since it names `\zub@` macros and runs in the song
+body. The meter comes from `met`, which therefore also keeps its numerator and
+denominator (`\zub@metnum`, `\zub@metden`); a song without `met` gets no length
+check and quarter-note beats.
+
+On its own `\strum` is a `\musicnote`. The `str` key, like `chr`, just holds
+`\strum`s: it stores them for the `\SB@@@beginsong` hook that runs `met` and
+`cap`, after the capo, where they are typeset in a tabular with `\strum` `\let`
+to a row (label cell, pattern cell). The label's trailing space is a kern
+because a tabular cell `\unskip`s glue. Directly under a printed capo note the
+`\versesep` that `\textnote` leaves after a note is taken back, so the two read
+as one block; under `\chordsoff` the note and that space both go.
+`checksongs.py` repeats the validation for every `\strum` in the file.
+
 ### Paper fit
 
 `pap={}` is a *claim*, and two checks test it. `\zub@checkpaperfit` reads the
