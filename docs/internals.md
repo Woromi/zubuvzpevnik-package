@@ -449,8 +449,10 @@ The layout differs by paper:
   `\versesep` that `\textnote` leaves after a note is taken back, and
   `\zub@strumcapogap` (6pt, the two 3pt paddings of the note boxes) more, so the
   two read as one block. Only a `cap` capo is known there: the hook runs before
-  the body, so a body `\capo` comes after the block; under `transposecapos` there is no capo
-  note and nothing is taken back.
+  the body, so a body `\capo` comes after the block. With no capo note — no
+  `cap`, or `transposecapos` turning it into a transposition — the block takes
+  the capo note's place instead, pulled up by the same `-1em` as `\capo`
+  (`\zub@strumnocapo`), so it does not sit a line lower than a capo note would.
 
 The paper is picked with `\@firstoftwo`/`\@secondoftwo` rather than an
 `\iflargepaper … \else … \fi` around `\begin{tabular}`, so neither layout's
