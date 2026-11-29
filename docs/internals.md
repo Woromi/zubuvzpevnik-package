@@ -463,15 +463,18 @@ after the body, so a song without parts is decided there too. Every part type
 starts with one of the two, instrumentals and `\newSongPartType` parts through
 `\beginverse`.
 
-For the shared line, the `cap` note on small paper waits as well
-(`\zub@capopending`; the hook still runs `\capo` itself on large paper and
-under `transposecapos`, where it is a transposition). Without strumming it is
-printed alone by `\zub@capoflush` — `\capo` exactly, so a song without `str`
-typesets as before, only from the first part's patch rather than the hook. A
-note or score before the first part flushes it first (`\textnote` and
-`\lilypondfile` are patched), so the capo note keeps its place above them, and
-clears `\zub@strumathead`: the rows then come later as a plain right-aligned
-note, not pulled up. Only a `cap` capo is known, so a body `\capo` stays where
+For the shared line, in a song with `str` the `cap` note on small paper waits
+as well (`\zub@capopending`); everywhere else — no `str`, large paper,
+`transposecapos` (where it is a transposition) — the hook runs `\capo` as
+always, so those songs typeset exactly as before. A waiting capo note that
+ends up without strumming (switched off) is printed alone by `\zub@capoflush`,
+as `\capo` does. Both use the font size in force at the hook
+(`\zub@headsize`): songs often say `\smalleronsmallpage` before their first
+part, which would otherwise shrink a note that used to print before it. A note
+or score before the first part flushes the capo note first (`\textnote` and
+`\lilypondfile` are patched), so it keeps its place above them, and clears
+`\zub@strumathead`: the rows then come later as a plain right-aligned note,
+not pulled up. Only a `cap` capo is known, so a body `\capo` stays where
 it is written.
 
 The switches set `\zub@strumstate` (`1` or `0`) locally, so they scope like
