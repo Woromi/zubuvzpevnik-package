@@ -442,17 +442,34 @@ The layout differs by paper:
   pattern and patterns of equal length line up at the box's right edge, like the
   other `Label: value` lines. Like everything in that box it reserves no
   vertical space, so a long box can run into a long first line of the song.
-- **Small paper**: there is no box, so `\zub@strumblock` runs from the
-  `\SB@@@beginsong` hook after `met` and `cap`, as a `\musicnote`. Two columns
-  (`\zub@strumcell` is `&`): the labels left in the first, the
-  patterns aligned in the second. Directly under a printed capo note the
-  `\versesep` that `\textnote` leaves after a note is taken back, and
-  `\zub@strumcapogap` (6pt, the two 3pt paddings of the note boxes) more, so the
-  two read as one block. Only a `cap` capo is known there: the hook runs before
-  the body, so a body `\capo` comes after the block. With no capo note — no
-  `cap`, or `transposecapos` turning it into a transposition — the block takes
-  the capo note's place instead, pulled up by the same `-1em` as `\capo`
-  (`\zub@strumnocapo`), so it does not sit a line lower than a capo note would.
+- **Small paper**: there is no box; the block is a `\musicnote` in two
+  columns (`\zub@strumcell` is `&`): labels left, patterns aligned right.
+
+Whether a song shows its block is decided once, at its first verse or chorus,
+so that a switch anywhere before the first part counts — on or off alike —
+while the block keeps its place under the capo note. The `\SB@@@beginsong`
+hook (after `met` and `cap`) only marks it pending (`\zub@strumpending`,
+global, as the body is in groups); `\zub@strumdecide`, prepended to
+`\beginverse` and `\beginchorus` (in `\AtEndOfPackage`, as `refren.cfg`
+redefines the latter after this file), settles it: on small paper it prints the
+block there, on large paper it sets `\zub@strumbox` for the box. songs builds
+the prelude box at `\SB@endsong`, after the body, so a song without parts is
+decided there too (large paper only; small paper drops it). Every part type
+starts with one of the two, instrumentals and `\newSongPartType` parts through
+`\beginverse`.
+
+Right after the hook the block goes in the capo note's place: directly under a
+printed capo note the `\versesep` that `\textnote` leaves is taken back, and
+`\zub@strumcapogap` (6pt, the note boxes' padding) more, so the two read as one
+block; with no capo note (no `cap`, or `transposecapos`) it is pulled up by
+`\capo`'s own `-1em` (`\zub@strumnocapo`). `\zub@strumathead` says nothing came
+between: it is set by the hook and cleared by `\textnote` (so any note) and
+`\lilypondfile`, after which the block is spaced as a plain note. Only a `cap`
+capo is known, so a body `\capo` comes after the block.
+
+The switches set `\zub@strumstate` (`1` or `0`) locally, so they scope like
+songs' `\chordson`; `\zub@strumtest` turns it into `\ifzub@strumshow` (never
+without chords), which the block decision and a body `\strum` consult.
 
 The paper is picked with `\@firstoftwo`/`\@secondoftwo` rather than an
 `\iflargepaper … \else … \fi` around `\begin{tabular}`, so neither layout's
@@ -465,8 +482,8 @@ A `\strum` as the first line of a chorus is setup, not the line
 `[…]` argument (`\strum[16]`) along with the command, only when it follows
 directly, so a `\dots [hm]` lyric stays text.
 
-Everything is under `\ifchorded`, so `lyric` books and
-`\chordsoff` print neither the block nor the gap.
+Everything goes through `\zub@strumtest`, which is off without chords, so
+`lyric` books and `\chordsoff` print neither the block nor the gap.
 `checksongs.py` repeats the validation for every `\strum` in the file.
 
 ### Paper fit

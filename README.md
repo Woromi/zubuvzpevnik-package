@@ -83,9 +83,21 @@ The song's patterns go in the `str` key, the way `chr` holds `\gtab`s; commas be
 \beginsong{…}[by=…, met={4/4}, str={\strum{}{D-DU-UDU} \strum{R}{DUDUDUDU}}]
 ```
 
-They print a row per pattern — **Strumming:** ↓·↓↑·↑↓↑, then **R:** ↓↑↓↑↓↑↓↑ — so the main pattern goes first and unlabelled. On large paper the rows are in the metadata box beside the title, right under the chord diagrams, right-aligned like the rest of the box; on small paper it sits directly under the `cap` note (or first, without `cap`), labels in one column and patterns aligned in the next. A `\capo` written in the body comes after the block, so a song whose capo moves gets it below its first `\capo` note. The box beside the title takes no room of its own, so a song with many box lines and a long first line can overprint it on large paper — check the page. A `str` holding no `\strum` prints nothing.
+They print a row per pattern — **Strumming:** ↓·↓↑·↑↓↑, then **R:** ↓↑↓↑↓↑↓↑ — so the main pattern goes first and unlabelled. On large paper the rows are in the metadata box beside the title, right under the chord diagrams, right-aligned like the rest of the box. On small paper the rows sit directly under the `cap` note (or first, without `cap`), labels in one column and patterns aligned in the next; a song with no room turns them off — see the switches below. A `\capo` written in the body comes after the block. The box beside the title takes no room of its own, so a song with many box lines and a long first line can overprint it on large paper — check the page. A `str` holding no `\strum` prints nothing.
 
-A `\strum` in the song body prints a note where it stands, e.g. at the part where the pattern changes: the label, then the pattern. Either way it shows only in chorded books. A pattern the package cannot read — a character other than `D U x -` and spaces, no strokes at all, a note value other than 8 or 16 — stops the build with an error naming it. With `met` set, a pattern that is not a whole number of measures (8 strokes in 4/4, 6 in 6/8, 16 with `[16]` in 4/4) only warns, as a one-off pickup can be meant. The bar is `met`'s, or 4/4 without it.
+A `\strum` in the song body prints a note where it stands, e.g. at the part where the pattern changes: the label, then the pattern. Either way it shows only in chorded books, and only where strumming is switched on.
+
+**Switching strumming on and off.** `\strummingon`, `\strummingoff`, `\strummingononsmallpage` and `\strummingoffonsmallpage` (the last two only on small paper, like `\chordsoffonsmallpage`) are scoped like any other switch: before the songs they set the whole book, inside a song they apply from there to its end, inside a part to that part. Strumming is on by default. A song's `str` block is decided once, at its first verse or chorus: a switch anywhere before that decides it, and the block stays in its place either way. So a song with no room on A5 says
+
+```latex
+\beginsong{…}[…, str={\strum{}{D-DU-UDU}}]
+\strummingoffonsmallpage
+\beginverse …
+```
+
+A switch after the first part only affects the `\strum` notes that follow it.
+
+A pattern the package cannot read — a character other than `D U x -` and spaces, no strokes at all, a note value other than 8 or 16 — stops the build with an error naming it. With `met` set, a pattern that is not a whole number of measures (8 strokes in 4/4, 6 in 6/8, 16 with `[16]` in 4/4) only warns, as a one-off pickup can be meant. The bar is `met`'s, or 4/4 without it.
 
 ### Writing the `key`
 
@@ -336,6 +348,7 @@ The boolean `\iflargepaper` (true in the A4 class, false in the A5 booklet) driv
 |---------------|--------|
 | `\smalleronsmallpage[frac]` | Shrinks its line on small paper only (default factor `0.5`). The A5 body is already 9 pt, so the bare form gives 8 pt — see [the A5 body size](docs/internals.md#the-a5-body-size). |
 | `\chordsoffonsmallpage` | Inside a part: keeps its chords on large paper, drops them on small. |
+| `\strummingon`, `\strummingoff`, `\strummingononsmallpage`, `\strummingoffonsmallpage` | Strumming patterns shown or hidden, scoped; on by default. See [Strumming patterns](#strumming-patterns-strum-str). |
 | `\hideonlargepaper` | At the top of a chorus: on large paper the chorus is not printed (neither by `\insertchorus`), but `\insertchorus*` reminders still are — for a chorus a LilyPond score already shows with its words. |
 | `\multivoiceinlineonsmallpage` | Second voice inline, `main (second)`, on small paper only; large paper keeps it stacked. |
 | `\begin{narrowonlargepaper} … \end{...}` | On large paper, sets the content in a narrower (80 %) column; full width otherwise. |
