@@ -400,7 +400,7 @@ override. Renaming to `\zub@…` is the fix if one ever turns up.
 
 ### Strumming
 
-`\strum[label]{pattern}` hands the pattern to `lua/strum.lua`, which validates it
+`\strum[unit]{label}{pattern}` (unit 8 or 16) hands the pattern to `lua/strum.lua`, which validates it
 and prints each stroke as a fixed-width box, so the timing reads from the
 spacing, with a small gap after each bar. Lua because walking a string
 character by character is what TeX macros do worst. It prints with the
@@ -416,8 +416,8 @@ macro (`\zub@strumD` …) that the Lua output names, not math symbols: they matc
 the surrounding text in weight, and a skipped stroke is a visible dot rather than
 an empty slot, so a pattern with skips still shows its length. The pattern is
 `\normalfont`, upright even inside an italic `\musicnote`, and so is the label,
-in `\zub@label`, the style of the box's other labels (`Strumming` when none is
-given), so a pattern reads as metadata wherever it is. The colon is always
+in `\zub@label`, the style of the box's other labels (`Strumming` when it is
+empty), so a pattern reads as metadata wherever it is. The colon is always
 added. The label's trailing space is a kern because a tabular cell `\unskip`s
 glue.
 
@@ -425,7 +425,7 @@ On its own `\strum` is a `\musicnote`. The `str` key, like `chr`, just holds
 `\strum`s, and `\zub@strumtable` typesets them in a tabular with `\strum` `\let`
 to a row. `\zub@strumcommas` skips
 commas (`\@ifnextchar,`) before the first row and after each, so
-`str={\strum{…}, \strum{…},}` works too; the key keeps its value only when it
+`str={\strum{}{…}, \strum{R}{…},}` works too; the key keeps its value only when it
 contains `\strum` (`\in@`), so `str={}` or `str={,}` prints nothing.
 The layout differs by paper:
 

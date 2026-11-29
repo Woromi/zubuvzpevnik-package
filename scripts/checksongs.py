@@ -88,9 +88,8 @@ RECOMMENDED_TINWHISTLE = ["key", "tem"]  # instrumental: lang/tun not expected
 # met={3/4} and cap={2}; see zubuvzpevnik/feature/metadata.cfg.
 METER_VALUE = re.compile(r"\d+/\d+")
 CAPO_VALUE = re.compile(r"\d+")
-# \strum[label]{D-DU-UDU}, alone or in str={}; the rules of zubuvzpevnik/lua/strum.lua.
-STRUM = re.compile(r"\\strum(?:\[[^\]]*\])?\{([^}]*)\}")
-STRUM_UNIT = re.compile(r"(.*?)\s*/\s*(\d+)\s*")
+# \strum[16]{label}{D-DU-UDU}, alone or in str={}; the rules of zubuvzpevnik/lua/strum.lua.
+STRUM = re.compile(r"\\strum(?:\[([^\]]*)\])?\{[^}]*\}\{([^}]*)\}")
 STRUM_STROKES = re.compile(r"[DUx-]+")
 # A measure bar; the first one in a song shows met, or nothing without it.
 MEASURE_BAR = re.compile(r"(?<!\\)\|")
@@ -344,16 +343,14 @@ def check_strum(text, met):
     """Issues for every \\strum pattern in the song; met is its valid meter or ''."""
     issues = []
     for m in STRUM.finditer(text):
-        written = m.group(1).strip()
-        pattern, unit = written, 8
-        if (u := STRUM_UNIT.fullmatch(written)):
-            pattern, unit = u.group(1), int(u.group(2))
-        pattern = re.sub(r"\s", "", pattern)
+        unit, written = (m.group(1) or "8").strip(), m.group(2).strip()
+        pattern = re.sub(r"\s", "", written)
         line = text.count("\n", 0, m.start()) + 1
-        if unit not in (8, 16):
+        if unit not in ("8", "16"):
             issues.append(Issue(Severity.ERROR, "bad-strum",
-                                f"\\strum{{{written}}} has /{unit}; only /16 is known", line))
+                                f"\\strum[{unit}]: the only note value is 16", line))
             continue
+        unit = int(unit)
         if not STRUM_STROKES.fullmatch(pattern):
             issues.append(Issue(Severity.ERROR, "bad-strum",
                                 f"\\strum{{{written}}} is not a pattern of D U x -", line))

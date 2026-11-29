@@ -61,7 +61,7 @@ def song_words(text):
     out = []
     for lineno, line in enumerate(text.split("\n"), 1):
         line = re.sub(r"\\\[[^\]]*\]", "", line)
-        line = re.sub(r"\\strum(\[[^\]]*\])?\{[^{}]*\}", " ", line)
+        line = re.sub(r"\\strum(\[[^\]]*\])?\{[^{}]*\}\{[^{}]*\}", " ", line)
         line = re.sub(r"\\multivoice\{([^{}]*)\}\{([^{}]*)\}", r"\1 \2", line)
         line = re.sub(r"\\(role|textnote|musicnote|gtab|lilypondfile|rep|meter|capo|"
                       r"mbar|transpose|usechords|copychords|newchords|setcounter|"

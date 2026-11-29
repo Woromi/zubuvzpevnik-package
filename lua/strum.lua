@@ -20,16 +20,15 @@ local function measure(unit, num, den)
   return slots, slots
 end
 
--- pattern as written; num/den are the met key's (empty if none).
-function zubstrum.draw(pattern, num, den)
-  local written, unit = pattern, 8
-  local body, suffix = pattern:match("^(.-)%s*/%s*(%d+)%s*$")
-  if body then pattern, unit = body, tonumber(suffix) end
+-- unit (8 or 16) and pattern as written; num/den are the met key's (empty if none).
+function zubstrum.draw(unit, pattern, num, den)
+  local written = pattern
   pattern = pattern:gsub("%s", "")
-  if unit ~= 8 and unit ~= 16 then
-    warn("strum " .. written .. " has /" .. unit .. ", only /16 is known")
-    unit = 8
+  if unit ~= "8" and unit ~= "16" then
+    warn("strum " .. written .. " has [" .. unit .. "], only 16 is known")
+    unit = "8"
   end
+  unit = tonumber(unit)
   local bad = pattern:match("[^DUx%-]")
   if bad then
     warn("strum " .. written .. " has '" .. bad .. "', only D U x - are known")

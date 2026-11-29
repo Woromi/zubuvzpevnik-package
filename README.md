@@ -64,7 +64,7 @@ Keys go in the optional `[...]` argument of `\beginsong`. All are optional excep
 | `tem` | Tempo. |
 | `met` | Meter, e.g. `3/4`; shown at the song's first measure bar. No `met` shows none (not `songs`' default 4/4). A song whose meter changes has no `met`: every meter, the first included, is a `\meter{n}{d}` in the body where it applies. |
 | `cap` | Capo fret, e.g. `2`; the same as `\capo{2}` at the top of the song. A song whose capo moves has no `cap`: every `\capo{n}`, the first included, stays in the body. |
-| `str` | Strumming patterns as `\strum` commands, e.g. `str={\strum{D-DU-UDU} \strum[R]{DUDUDUDU}}` — see below. |
+| `str` | Strumming patterns as `\strum` commands, e.g. `str={\strum{}{D-DU-UDU} \strum{R}{DUDUDUDU}}` — see below. |
 | `ori` | Original song (for covers / translations). |
 | `chr` | Chords used, shown above the song (e.g. `\gtab` diagrams). |
 | `src` | Source URL (typeset as a link). |
@@ -75,17 +75,17 @@ Keys go in the optional `[...]` argument of `\beginsong`. All are optional excep
 
 ### Strumming patterns (`\strum`, `str`)
 
-`\strum[label]{pattern}` draws a strumming pattern, one character per eighth note: `D` a down stroke, `U` an up stroke, `x` a muted chuck, `-` a skipped stroke. `\strum{D-DU-UDU}` prints ↓·↓↑·↑↓↑ — arrows, × and a dot for the skip, in the text font, evenly spaced, with a small gap after each bar. Spaces are ignored, so `\strum{D- DU -U DU}` is the same pattern. A `/16` suffix makes it one character per sixteenth: `\strum{D-DUD-DU-UDUD-DU/16}`. The label is printed like the other metadata labels, bold with a colon added — so write it without one: `\strum[R]{…}`, `\strum[konec řádku]{…}`. Without a label it is **Strumming:**.
+`\strum[16]{label}{pattern}` draws a strumming pattern — the shape of `\gtab{name}{frets}`. The pattern is one character per eighth note: `D` a down stroke, `U` an up stroke, `x` a muted chuck, `-` a skipped stroke. `\strum{}{D-DU-UDU}` prints ↓·↓↑·↑↓↑ — arrows, × and a dot for the skip, in the text font, evenly spaced, with a small gap after each bar. Spaces are ignored, so `\strum{}{D- DU -U DU}` is the same pattern. The optional `[16]` makes it one character per sixteenth: `\strum[16]{}{D-DUD-DU-UDUD-DU}` is one 4/4 bar. The label is printed like the other metadata labels, bold with a colon added — so write it without one: `\strum{R}{…}`, `\strum{konec řádku}{…}`. An empty label is **Strumming:**.
 
 The song's patterns go in the `str` key, the way `chr` holds `\gtab`s; commas between them are allowed:
 
 ```latex
-\beginsong{…}[by=…, met={4/4}, str={\strum{D-DU-UDU} \strum[R]{DUDUDUDU}}]
+\beginsong{…}[by=…, met={4/4}, str={\strum{}{D-DU-UDU} \strum{R}{DUDUDUDU}}]
 ```
 
 They print a row per pattern — **Strumming:** ↓· ↓↑ ·↑ ↓↑, then **R:** ↓↑ ↓↑ ↓↑ ↓↑ — so the main pattern goes first and unlabelled. On large paper the rows are in the metadata box beside the title, right under the chord diagrams, right-aligned like the rest of the box; on small paper it sits directly under the `cap` note (or first, without `cap`), labels in one column and patterns aligned in the next. A `\capo` written in the body comes after the block, so a song whose capo moves gets it below its first `\capo` note. The box beside the title takes no room of its own, so a song with many box lines and a long first line can overprint it on large paper — check the page. A `str` holding no `\strum` prints nothing.
 
-A `\strum` in the song body prints a note where it stands, e.g. at the part where the pattern changes: the label, then the pattern. Either way it shows only in chorded books. With `met` set, a pattern that is not a whole number of measures (8 strokes in 4/4, 6 in 6/8, 16 with `/16` in 4/4) warns. The bar is `met`'s, or 4/4 without it.
+A `\strum` in the song body prints a note where it stands, e.g. at the part where the pattern changes: the label, then the pattern. Either way it shows only in chorded books. With `met` set, a pattern that is not a whole number of measures (8 strokes in 4/4, 6 in 6/8, 16 with `[16]` in 4/4) warns. The bar is `met`'s, or 4/4 without it.
 
 ### Writing the `key`
 
