@@ -377,8 +377,9 @@ outline changes; the pages do not.
 
 Each optional key (`key`, `tun`, `tem`, `ori`, `chr`, `src`) is a `\newsongkey`
 that stores a formatted fragment in a macro; `\extendprelude` prints them in a
-fixed order, with the `str` patterns (`\strumming`, see [Strumming](#strumming))
-after the tempo. `\makeprelude` is redefined to put the title on the left and, on
+fixed order, largest first: the `chr` diagrams, the `str` patterns
+(`\strumming`, see [Strumming](#strumming)), then the one-line keys. Their
+`Label:` style is `\zub@label`, shared with `\strum`. `\makeprelude` is redefined to put the title on the left and, on
 large paper only, a right-aligned 7 cm `\parbox` of metadata beside it, inside a
 zero-width `\makebox` so it costs no horizontal space.
 
@@ -412,28 +413,28 @@ The strokes are text glyphs of the body font (Open Sans has ↓ ↑ × ·), each
 macro (`\zub@strumD` …) that the Lua output names, not math symbols: they match
 the surrounding text in weight, and a skipped stroke is a visible dot rather than
 an empty slot, so a pattern with skips still shows its length. The pattern is
-`\normalfont`, upright even inside an italic `\musicnote`; the label is italic,
-as notes are. The label's trailing space is a kern because a tabular cell
-`\unskip`s glue.
+`\normalfont`, upright even inside an italic `\musicnote`, and so is the label,
+in `\zub@label`, the style of the box's other labels (`Strumming` when none is
+given), so a pattern reads as metadata wherever it is. The colon is always
+added. The label's trailing space is a kern because a tabular cell `\unskip`s
+glue.
 
 On its own `\strum` is a `\musicnote`. The `str` key, like `chr`, just holds
 `\strum`s, and `\zub@strumtable` typesets them in a tabular with `\strum` `\let`
-to a row. The heading **Strumming:** is put at the start of the first cell
-before the stored rows, so the first pattern (and its label, if it has one)
-lands on the heading's row without a first-row flag. `\zub@strumcommas` skips
+to a row. `\zub@strumcommas` skips
 commas (`\@ifnextchar,`) before the first row and after each, so
 `str={\strum{…}, \strum{…},}` works too; the key keeps its value only when it
-contains `\strum` (`\in@`), so `str={}` or `str={,}` prints no empty heading.
+contains `\strum` (`\in@`), so `str={}` or `str={,}` prints nothing.
 The layout differs by paper:
 
-- **Large paper**: `\strumming` in `\extendprelude`, after `\tempo`. One
+- **Large paper**: `\strumming` in `\extendprelude`, after `\usedchords`. One
   right-aligned column (`\zub@strumcell` is `\relax`), so each label hugs its
   pattern and patterns of equal length line up at the box's right edge, like the
   other `Label: value` lines. Like everything in that box it reserves no
   vertical space, so a long box can run into a long first line of the song.
 - **Small paper**: there is no box, so `\zub@strumblock` runs from the
   `\SB@@@beginsong` hook after `met` and `cap`, as a `\musicnote`. Two columns
-  (`\zub@strumcell` is `&`): the heading and labels left in the first, the
+  (`\zub@strumcell` is `&`): the labels left in the first, the
   patterns aligned in the second. Directly under a printed capo note the
   `\versesep` that `\textnote` leaves after a note is taken back, and
   `\zub@strumcapogap` (6pt, the two 3pt paddings of the note boxes) more, so the
