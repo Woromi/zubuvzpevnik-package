@@ -64,13 +64,26 @@ Keys go in the optional `[...]` argument of `\beginsong`. All are optional excep
 | `tem` | Tempo. |
 | `met` | Meter, e.g. `3/4`; shown at the song's first measure bar. No `met` shows none (not `songs`' default 4/4). A song whose meter changes has no `met`: every meter, the first included, is a `\meter{n}{d}` in the body where it applies. |
 | `cap` | Capo fret, e.g. `2`; the same as `\capo{2}` at the top of the song. A song whose capo moves has no `cap`: every `\capo{n}`, the first included, stays in the body. |
+| `str` | Strumming patterns as `\strum` commands, e.g. `str={\strum{D-DU-UDU} \strum[R:]{DUDUDUDU}}` — see below. |
 | `ori` | Original song (for covers / translations). |
 | `chr` | Chords used, shown above the song (e.g. `\gtab` diagrams). |
 | `src` | Source URL (typeset as a link). |
 | `pap` | Paper sizes the song fits **one page** of, e.g. `a4,a5`, or **two facing pages** of with the `x2` suffix, e.g. `a5x2`. Prints nothing. No key means none; see below. |
 | `tags` | Comma-separated labels for the editor app, e.g. `fav, táborák` (`fav` marks a favourite). Prints nothing. |
 
-`key`/`tun`/`tem`/`met`/`cap`/`ori`/`chr`/`src`/`pap`/`tags` are defined in `feature/metadata.cfg`; `lang` in `feature/lokalizace.cfg`. On large paper they are laid out in a box beside the title (see `\makeprelude`); on small paper they are omitted. `met` and `cap` are not in that box: they act at the start of the song body on every paper.
+`key`/`tun`/`tem`/`met`/`cap`/`str`/`ori`/`chr`/`src`/`pap`/`tags` are defined in `feature/metadata.cfg`; `lang` in `feature/lokalizace.cfg`. On large paper they are laid out in a box beside the title (see `\makeprelude`); on small paper they are omitted. `met`, `cap` and `str` are not in that box: they act at the start of the song body on every paper.
+
+### Strumming patterns (`\strum`, `str`)
+
+`\strum[label]{pattern}` draws a strumming pattern, one character per eighth note: `D` a down stroke, `U` an up stroke, `x` a muted chuck, `-` a skipped stroke. `\strum{D-DU-UDU}` prints ↓ ↓↑ ↑↓↑. Spaces are ignored, so `\strum{D- DU -U DU}` is the same pattern. A `/16` suffix makes it one character per sixteenth: `\strum{D-DUD-DU-UDUD-DU/16}`. The label is optional free text, printed as written before the pattern: `\strum[R:]{…}`, `\strum[konec řádku]{…}`.
+
+The song's patterns go in the `str` key, the way `chr` holds `\gtab`s. They print as one block under the capo note, a row each, on every paper:
+
+```latex
+\beginsong{…}[by=…, met={4/4}, str={\strum{D-DU-UDU} \strum[R:]{DUDUDUDU}}]
+```
+
+A `\strum` in the song body prints a note where it stands, e.g. at the part where the pattern changes. Either way it shows only in chorded books. With `met` set, a pattern that is not a whole number of measures (8 strokes in 4/4, 6 in 6/8, 16 with `/16` in 4/4) warns. The beats are spaced apart: by quarter notes, or by dotted quarters in 6/8, 9/8 and 12/8.
 
 ### Writing the `key`
 
@@ -385,6 +398,7 @@ Set these (usually in a class or the preamble) to restyle without touching the p
 | `\zub@stitlefont` | Song-title font. |
 | `\zub@meterfont` | Meter font. |
 | `\setchordwidth{…}` | Fixed chord width in `instrumental`. |
+| `\zub@strumslot`, `\zub@strumgap` | Width of one stroke and the gap after a beat in `\strum` (default `.8em`, `.3em`). |
 | `\bindingleaf[content]` | One blank leaf (two pages); `malyzpevnik` only. The hand-bound case is glued to the outer side of the leaf at each end, so that side carries nothing. The optional content goes on the leaf's first page, which is the visible face only on the back leaf — that is where the imprint goes — see [the hardback book](docs/internals.md#the-hardback-book-signatures-instead-of-one-booklet). |
 | `\secondvoiceraise` | Second-voice vertical tuck (multi-voice). |
 | `\rolestyle`, `\secondvoicestyle` | Fonts/colors for role labels and the second voice. |

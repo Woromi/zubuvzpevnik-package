@@ -484,6 +484,7 @@ check has no single line. `orphans` (and its count) is null with
 | `missing-required`, `missing-recommended` | metadata keys |
 | `unknown-key`, `unknown-lang`, `unknown-paper` | likely typos |
 | `bad-meter`, `bad-capo`, `bars-without-meter` | `met` and `cap` |
+| `bad-strum`, `strum-length` | `\strum`: strokes other than `D U x -`, a suffix other than `/16`, a pattern that is not whole `met` measures |
 | `no-glyph`, `no-glyph-macro` | a character or macro the font drops |
 | `math-accidental`, `ascii-flat`, `spelled-nochord` | accidentals and N.C. |
 | `note-naming` | B and H against the song's naming |
