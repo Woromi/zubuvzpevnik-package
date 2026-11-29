@@ -410,6 +410,14 @@ denominator (`\zub@metnum`, `\zub@metden`); a song without `met` gets no length
 check and 4/4 bars. The gap marks bars, not beats: strokes read as an even
 count, and a wrong length still shows as a gap in the wrong place.
 
+What cannot be drawn is a `\PackageError` (a stroke other than `D U x -`, no
+strokes, a unit other than 8 or 16), as a row of `?` would pass unnoticed in a
+book; a length that is not whole bars only warns, since a pickup can be meant.
+The pattern is walked by UTF-8 character (`utf8.codes`), so a pasted `↓` or `–`
+is named in the error rather than split into bytes. `met` itself refuses a zero
+numerator or denominator (`\zub@badmeter`), which would otherwise divide by zero
+here and print a meaningless `\meter`.
+
 The strokes are text glyphs of the body font (× and · from Open Sans, the arrows
 through its fallback, see [Scripts without a font](#scripts-without-a-font)), each a
 macro (`\zub@strumD` …) that the Lua output names, not math symbols: they match
@@ -450,9 +458,12 @@ preamble sits in a skipped branch inside the alignment, where TeX can take an
 `&` for a cell separator. (`\ifchorded` stays open around the whole tabular;
 that is harmless, as no `&` is in its skipped branch.)
 
-A labelled `\strum` as the first line of a chorus is setup, not the line
+A `\strum` as the first line of a chorus is setup, not the line
 `\insertchorus*` reminds of: `first()` in `lua/refren.lua` drops a command's
-`[…]` argument along with the command. Everything is under `\ifchorded`, so `lyric` books and
+`[…]` argument (`\strum[16]`) along with the command, only when it follows
+directly, so a `\dots [hm]` lyric stays text.
+
+Everything is under `\ifchorded`, so `lyric` books and
 `\chordsoff` print neither the block nor the gap.
 `checksongs.py` repeats the validation for every `\strum` in the file.
 

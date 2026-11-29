@@ -86,10 +86,10 @@ RECOMMENDED_CHORDS = ["lang", "key", "tem", "tun"]
 RECOMMENDED_TINWHISTLE = ["key", "tem"]  # instrumental: lang/tun not expected
 
 # met={3/4} and cap={2}; see zubuvzpevnik/feature/metadata.cfg.
-METER_VALUE = re.compile(r"\d+/\d+")
+METER_VALUE = re.compile(r"[1-9]\d*/[1-9]\d*")
 CAPO_VALUE = re.compile(r"\d+")
 # \strum[16]{label}{D-DU-UDU}, alone or in str={}; the rules of zubuvzpevnik/lua/strum.lua.
-STRUM = re.compile(r"\\strum(?:\[([^\]]*)\])?\{[^}]*\}\{([^}]*)\}")
+STRUM = re.compile(r"\\strum(?:\[([^\]]*)\])?\{(?:[^{}]|\{[^{}]*\})*\}\{([^}]*)\}")
 STRUM_STROKES = re.compile(r"[DUx-]+")
 # A measure bar; the first one in a song shows met, or nothing without it.
 MEASURE_BAR = re.compile(r"(?<!\\)\|")
@@ -334,7 +334,7 @@ def strum_measure(unit, met):
     if not met:
         return None
     num, den = (int(x) for x in met.split("/"))
-    if den == 0 or den > unit:
+    if den > unit:
         return None
     return num * (unit // den)
 
