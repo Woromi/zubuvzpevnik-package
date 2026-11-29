@@ -75,7 +75,7 @@ Keys go in the optional `[...]` argument of `\beginsong`. All are optional excep
 
 ### Strumming patterns (`\strum`, `str`)
 
-`\strum[label]{pattern}` draws a strumming pattern, one character per eighth note: `D` a down stroke, `U` an up stroke, `x` a muted chuck, `-` a skipped stroke. `\strum{D-DU-UDU}` prints ↓· ↓↑ ·↑ ↓↑ — arrows, × and a dot for the skip, in the text font, with a small gap after each beat. Spaces are ignored, so `\strum{D- DU -U DU}` is the same pattern. A `/16` suffix makes it one character per sixteenth: `\strum{D-DUD-DU-UDUD-DU/16}`. The label is printed like the other metadata labels, bold with a colon added — so write it without one: `\strum[R]{…}`, `\strum[konec řádku]{…}`. Without a label it is **Strumming:**.
+`\strum[label]{pattern}` draws a strumming pattern, one character per eighth note: `D` a down stroke, `U` an up stroke, `x` a muted chuck, `-` a skipped stroke. `\strum{D-DU-UDU}` prints ↓·↓↑·↑↓↑ — arrows, × and a dot for the skip, in the text font, evenly spaced, with a small gap after each bar. Spaces are ignored, so `\strum{D- DU -U DU}` is the same pattern. A `/16` suffix makes it one character per sixteenth: `\strum{D-DUD-DU-UDUD-DU/16}`. The label is printed like the other metadata labels, bold with a colon added — so write it without one: `\strum[R]{…}`, `\strum[konec řádku]{…}`. Without a label it is **Strumming:**.
 
 The song's patterns go in the `str` key, the way `chr` holds `\gtab`s; commas between them are allowed:
 
@@ -85,7 +85,7 @@ The song's patterns go in the `str` key, the way `chr` holds `\gtab`s; commas be
 
 They print a row per pattern — **Strumming:** ↓· ↓↑ ·↑ ↓↑, then **R:** ↓↑ ↓↑ ↓↑ ↓↑ — so the main pattern goes first and unlabelled. On large paper the rows are in the metadata box beside the title, right under the chord diagrams, right-aligned like the rest of the box; on small paper it sits directly under the `cap` note (or first, without `cap`), labels in one column and patterns aligned in the next. A `\capo` written in the body comes after the block, so a song whose capo moves gets it below its first `\capo` note. The box beside the title takes no room of its own, so a song with many box lines and a long first line can overprint it on large paper — check the page. A `str` holding no `\strum` prints nothing.
 
-A `\strum` in the song body prints a note where it stands, e.g. at the part where the pattern changes: the label, then the pattern. Either way it shows only in chorded books. With `met` set, a pattern that is not a whole number of measures (8 strokes in 4/4, 6 in 6/8, 16 with `/16` in 4/4) warns. The beats are spaced apart: by quarter notes, or by dotted quarters in 6/8, 9/8 and 12/8.
+A `\strum` in the song body prints a note where it stands, e.g. at the part where the pattern changes: the label, then the pattern. Either way it shows only in chorded books. With `met` set, a pattern that is not a whole number of measures (8 strokes in 4/4, 6 in 6/8, 16 with `/16` in 4/4) warns. The bar is `met`'s, or 4/4 without it.
 
 ### Writing the `key`
 
@@ -400,7 +400,7 @@ Set these (usually in a class or the preamble) to restyle without touching the p
 | `\zub@stitlefont` | Song-title font. |
 | `\zub@meterfont` | Meter font. |
 | `\setchordwidth{…}` | Fixed chord width in `instrumental`. |
-| `\zub@strumslot`, `\zub@strumgap` | Width of one stroke and the gap after a beat in `\strum` (default `.7em`, `.45em`). |
+| `\zub@strumslot`, `\zub@strumgap` | Width of one stroke and the gap after a bar in `\strum` (default `.7em`, `.45em`). |
 | `\zub@strumcapogap` | Extra space taken back between a `cap` note and the `str` block on small paper (default `-6pt`). |
 | `\zub@strumD`, `\zub@strumU`, `\zub@strumx`, `\zub@strumskip` | The glyphs for `D`, `U`, `x` and `-` in `\strum` (default ↓ ↑ × · from the text font). |
 | `\bindingleaf[content]` | One blank leaf (two pages); `malyzpevnik` only. The hand-bound case is glued to the outer side of the leaf at each end, so that side carries nothing. The optional content goes on the leaf's first page, which is the visible face only on the back leaf — that is where the imprint goes — see [the hardback book](docs/internals.md#the-hardback-book-signatures-instead-of-one-booklet). |

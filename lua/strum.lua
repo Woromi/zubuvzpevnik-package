@@ -12,15 +12,12 @@ local function warn(msg)
     .. msg:gsub("[\\{}%%#]", "") .. "}")
 end
 
--- Slots per beat group and per measure (nil if unknown) in 1/unit notes.
+-- Slots per gap group (a bar) and per bar (nil if unknown) in 1/unit notes.
 local function measure(unit, num, den)
   num, den = tonumber(num), tonumber(den)
-  if not num or not den or den > unit then return unit // 4, nil end
-  local per = unit // den
-  if den == 8 and num % 3 == 0 and num > 3 then
-    return 3 * per, num * per
-  end
-  return math.max(1, unit // 4), num * per
+  if not num or not den or den > unit then return unit, nil end
+  local slots = num * (unit // den)
+  return slots, slots
 end
 
 -- pattern as written; num/den are the met key's (empty if none).

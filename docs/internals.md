@@ -402,14 +402,16 @@ override. Renaming to `\zub@…` is the fix if one ever turns up.
 
 `\strum[label]{pattern}` hands the pattern to `lua/strum.lua`, which validates it
 and prints each stroke as a fixed-width box, so the timing reads from the
-spacing, with a small gap after each beat. Lua because walking a string
+spacing, with a small gap after each bar. Lua because walking a string
 character by character is what TeX macros do worst. It prints with the
 `@`-letter catcode table, since it names `\zub@` macros and runs in the song
 body. The meter comes from `met`, which therefore also keeps its numerator and
 denominator (`\zub@metnum`, `\zub@metden`); a song without `met` gets no length
-check and quarter-note beats.
+check and 4/4 bars. The gap marks bars, not beats: strokes read as an even
+count, and a wrong length still shows as a gap in the wrong place.
 
-The strokes are text glyphs of the body font (Open Sans has ↓ ↑ × ·), each a
+The strokes are text glyphs of the body font (× and · from Open Sans, the arrows
+through its fallback, see [Scripts without a font](#scripts-without-a-font)), each a
 macro (`\zub@strumD` …) that the Lua output names, not math symbols: they match
 the surrounding text in weight, and a skipped stroke is a visible dot rather than
 an empty slot, so a pattern with skips still shows its length. The pattern is
