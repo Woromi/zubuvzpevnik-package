@@ -83,7 +83,7 @@ The song's patterns go in the `str` key, the way `chr` holds `\gtab`s; commas be
 \beginsong{…}[by=…, met={4/4}, str={\strum{}{D-DU-UDU} \strum{R}{DUDUDUDU}}]
 ```
 
-They print a row per pattern — **Strumming:** ↓·↓↑·↑↓↑, then **R:** ↓↑↓↑↓↑↓↑ — so the main pattern goes first and unlabelled. On large paper the rows are in the metadata box beside the title, right under the chord diagrams, right-aligned like the rest of the box. On small paper the rows sit directly under the `cap` note (or first, without `cap`), labels in one column and patterns aligned in the next; a song with no room turns them off — see the switches below. A `\capo` written in the body comes after the block. The box beside the title takes no room of its own, so a song with many box lines and a long first line can overprint it on large paper — check the page. A `str` holding no `\strum` prints nothing.
+They print a row per pattern — **Strumming:** ↓·↓↑·↑↓↑, then **R:** ↓↑↓↑↓↑↓↑ — so the main pattern goes first and unlabelled. On large paper the rows are in the metadata box beside the title, right under the chord diagrams, right-aligned like the rest of the box. On small paper they go right-aligned on a line under the title, the `cap` note on the same line at the left — so one pattern beside a capo costs no extra line; a song with no room turns them off — see the switches below. A `\capo` written in the body stays where it is written. The box beside the title takes no room of its own, so a song with many box lines and a long first line can overprint it on large paper — check the page. A `str` holding no `\strum` prints nothing.
 
 A `\strum` in the song body prints a note where it stands, e.g. at the part where the pattern changes: the label, then the pattern. Either way it shows only in chorded books, and only where strumming is switched on.
 
@@ -414,7 +414,6 @@ Set these (usually in a class or the preamble) to restyle without touching the p
 | `\zub@meterfont` | Meter font. |
 | `\setchordwidth{…}` | Fixed chord width in `instrumental`. |
 | `\zub@strumslot`, `\zub@strumgap` | Width of one stroke and the gap after a bar in `\strum` (default `.7em`, `.45em`). |
-| `\zub@strumcapogap` | Extra space taken back between a `cap` note and the `str` block on small paper (default `-6pt`). |
 | `\zub@strumD`, `\zub@strumU`, `\zub@strumx`, `\zub@strumskip` | The glyphs for `D`, `U`, `x` and `-` in `\strum` (default ↓ ↑ × · from the text font). |
 | `\bindingleaf[content]` | One blank leaf (two pages); `malyzpevnik` only. The hand-bound case is glued to the outer side of the leaf at each end, so that side carries nothing. The optional content goes on the leaf's first page, which is the visible face only on the back leaf — that is where the imprint goes — see [the hardback book](docs/internals.md#the-hardback-book-signatures-instead-of-one-booklet). |
 | `\secondvoiceraise` | Second-voice vertical tuck (multi-voice). |

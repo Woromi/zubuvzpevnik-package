@@ -437,45 +437,46 @@ commas (`\@ifnextchar,`) before the first row and after each, so
 contains `\strum` (`\in@`), so `str={}` or `str={,}` prints nothing.
 The layout differs by paper:
 
-- **Large paper**: `\strumming` in `\extendprelude`, after `\usedchords`. One
-  right-aligned column (`\zub@strumcell` is `\relax`), so each label hugs its
-  pattern and patterns of equal length line up at the box's right edge, like the
-  other `Label: value` lines. Like everything in that box it reserves no
-  vertical space, so a long box can run into a long first line of the song.
-- **Small paper**: there is no box; the block is a `\musicnote` in two
-  columns (`\zub@strumcell` is `&`): labels left, patterns aligned right.
+The rows are one right-aligned column on both papers, so each label hugs its
+pattern and patterns of equal length line up at the right edge, like the box's
+other `Label: value` lines.
+
+- **Large paper**: `\strumming` in `\extendprelude`, after `\usedchords`. Like
+  everything in that box it reserves no vertical space, so a long box can run
+  into a long first line of the song.
+- **Small paper**: there is no box, so the rows go on a line under the title,
+  right-aligned, with the `cap` note on the same line at the left: a pattern
+  beside the capo costs no extra line. It is one `\musicnote` holding an `\hbox`
+  as wide as the column (`\hsize` less the note's 6pt padding),
+  `\zub@caponote{n}\hfill` table (`\zub@strumline`), pulled up by `\capo`'s
+  `-1em` into the capo note's place.
 
 Whether a song shows its block is decided once, at its first verse or chorus,
 so that a switch anywhere before the first part counts — on or off alike —
-while the block keeps its place under the capo note. The `\SB@@@beginsong`
-hook (after `met` and `cap`) only marks it pending (`\zub@strumpending`,
-global, as the body is in groups); `\zub@strumdecide`, prepended to
-`\beginverse` and `\beginchorus` (in `\AtEndOfPackage`, as `refren.cfg`
-redefines the latter after this file), settles it: on small paper it prints the
-block there, on large paper it sets `\zub@strumbox` for the box. songs builds
-the prelude box at `\SB@endsong`, after the body, so a song without parts is
-decided there too (large paper only; small paper drops it). Every part type
+while the block keeps its place. The `\SB@@@beginsong` hook (`\zub@strumhook`,
+after `met`) only marks it pending (`\zub@strumpending`, global, as the body is
+in groups); `\zub@strumdecide`, prepended to `\beginverse` and `\beginchorus`
+(in `\AtEndOfPackage`, as `refren.cfg` redefines the latter after this file),
+settles it: on small paper it prints the line, on large paper it sets
+`\zub@strumbox` for the box. songs builds the prelude box at `\SB@endsong`,
+after the body, so a song without parts is decided there too. Every part type
 starts with one of the two, instrumentals and `\newSongPartType` parts through
 `\beginverse`.
 
-Right after the hook the block goes in the capo note's place: directly under a
-printed capo note the `\versesep` that `\textnote` leaves is taken back, and
-`\zub@strumcapogap` (6pt, the note boxes' padding) more, so the two read as one
-block; with no capo note (no `cap`, or `transposecapos`) it is pulled up by
-`\capo`'s own `-1em` (`\zub@strumnocapo`). `\zub@strumathead` says nothing came
-between: it is set by the hook and cleared by `\textnote` (so any note) and
-`\lilypondfile`, after which the block is spaced as a plain note. Only a `cap`
-capo is known, so a body `\capo` comes after the block.
+For the shared line, the `cap` note on small paper waits as well
+(`\zub@capopending`; the hook still runs `\capo` itself on large paper and
+under `transposecapos`, where it is a transposition). Without strumming it is
+printed alone by `\zub@capoflush` — `\capo` exactly, so a song without `str`
+typesets as before, only from the first part's patch rather than the hook. A
+note or score before the first part flushes it first (`\textnote` and
+`\lilypondfile` are patched), so the capo note keeps its place above them, and
+clears `\zub@strumathead`: the rows then come later as a plain right-aligned
+note, not pulled up. Only a `cap` capo is known, so a body `\capo` stays where
+it is written.
 
 The switches set `\zub@strumstate` (`1` or `0`) locally, so they scope like
 songs' `\chordson`; `\zub@strumtest` turns it into `\ifzub@strumshow` (never
 without chords), which the block decision and a body `\strum` consult.
-
-The paper is picked with `\@firstoftwo`/`\@secondoftwo` rather than an
-`\iflargepaper … \else … \fi` around `\begin{tabular}`, so neither layout's
-preamble sits in a skipped branch inside the alignment, where TeX can take an
-`&` for a cell separator. (`\ifchorded` stays open around the whole tabular;
-that is harmless, as no `&` is in its skipped branch.)
 
 A `\strum` as the first line of a chorus is setup, not the line
 `\insertchorus*` reminds of: `first()` in `lua/refren.lua` drops a command's
