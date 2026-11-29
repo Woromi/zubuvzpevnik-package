@@ -377,7 +377,8 @@ outline changes; the pages do not.
 
 Each optional key (`key`, `tun`, `tem`, `ori`, `chr`, `src`) is a `\newsongkey`
 that stores a formatted fragment in a macro; `\extendprelude` prints them in a
-fixed order. `\makeprelude` is redefined to put the title on the left and, on
+fixed order, with the `str` patterns (`\strumming`, see [Strumming](#strumming))
+after the tempo. `\makeprelude` is redefined to put the title on the left and, on
 large paper only, a right-aligned 7 cm `\parbox` of metadata beside it, inside a
 zero-width `\makebox` so it costs no horizontal space.
 
@@ -407,13 +408,49 @@ body. The meter comes from `met`, which therefore also keeps its numerator and
 denominator (`\zub@metnum`, `\zub@metden`); a song without `met` gets no length
 check and quarter-note beats.
 
+The strokes are text glyphs of the body font (Open Sans has ↓ ↑ × ·), each a
+macro (`\zub@strumD` …) that the Lua output names, not math symbols: they match
+the surrounding text in weight, and a skipped stroke is a visible dot rather than
+an empty slot, so a pattern with skips still shows its length. The pattern is
+`\normalfont`, upright even inside an italic `\musicnote`; the label is italic,
+as notes are. The label's trailing space is a kern because a tabular cell
+`\unskip`s glue.
+
 On its own `\strum` is a `\musicnote`. The `str` key, like `chr`, just holds
-`\strum`s: it stores them for the `\SB@@@beginsong` hook that runs `met` and
-`cap`, after the capo, where they are typeset in a tabular with `\strum` `\let`
-to a row (label cell, pattern cell). The label's trailing space is a kern
-because a tabular cell `\unskip`s glue. Directly under a printed capo note the
-`\versesep` that `\textnote` leaves after a note is taken back, so the two read
-as one block; under `\chordsoff` the note and that space both go.
+`\strum`s, and `\zub@strumtable` typesets them in a tabular with `\strum` `\let`
+to a row. The heading **Strumming:** is put at the start of the first cell
+before the stored rows, so the first pattern (and its label, if it has one)
+lands on the heading's row without a first-row flag. `\zub@strumcommas` skips
+commas (`\@ifnextchar,`) before the first row and after each, so
+`str={\strum{…}, \strum{…},}` works too; the key keeps its value only when it
+contains `\strum` (`\in@`), so `str={}` or `str={,}` prints no empty heading.
+The layout differs by paper:
+
+- **Large paper**: `\strumming` in `\extendprelude`, after `\tempo`. One
+  right-aligned column (`\zub@strumcell` is `\relax`), so each label hugs its
+  pattern and patterns of equal length line up at the box's right edge, like the
+  other `Label: value` lines. Like everything in that box it reserves no
+  vertical space, so a long box can run into a long first line of the song.
+- **Small paper**: there is no box, so `\zub@strumblock` runs from the
+  `\SB@@@beginsong` hook after `met` and `cap`, as a `\musicnote`. Two columns
+  (`\zub@strumcell` is `&`): the heading and labels left in the first, the
+  patterns aligned in the second. Directly under a printed capo note the
+  `\versesep` that `\textnote` leaves after a note is taken back, and
+  `\zub@strumcapogap` (6pt, the two 3pt paddings of the note boxes) more, so the
+  two read as one block. Only a `cap` capo is known there: the hook runs before
+  the body, so a body `\capo` comes after the block; under `transposecapos` there is no capo
+  note and nothing is taken back.
+
+The paper is picked with `\@firstoftwo`/`\@secondoftwo` rather than an
+`\iflargepaper … \else … \fi` around `\begin{tabular}`, so neither layout's
+preamble sits in a skipped branch inside the alignment, where TeX can take an
+`&` for a cell separator. (`\ifchorded` stays open around the whole tabular;
+that is harmless, as no `&` is in its skipped branch.)
+
+A labelled `\strum` as the first line of a chorus is setup, not the line
+`\insertchorus*` reminds of: `first()` in `lua/refren.lua` drops a command's
+`[…]` argument along with the command. Everything is under `\ifchorded`, so `lyric` books and
+`\chordsoff` print neither the block nor the gap.
 `checksongs.py` repeats the validation for every `\strum` in the file.
 
 ### Paper fit

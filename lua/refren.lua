@@ -13,7 +13,7 @@ local RREP, ROLE = "\\rrep ", "\\role "
 -- \usechords{verse} -- is setup, not the line to remind of.
 local function first(s)
   for line in (s .. "\r"):gmatch("(.-)\r") do
-    local text = line:gsub("\\[%a@]+%*?", ""):gsub("%b{}", ""):gsub("[%s~]", "")
+    local text = line:gsub("\\[%a@]+%*?%s*%b[]", ""):gsub("\\[%a@]+%*?", ""):gsub("%b{}", ""):gsub("[%s~]", "")
     if text ~= "" then return line end
   end
 end

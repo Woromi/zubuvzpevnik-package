@@ -5,7 +5,7 @@ zubstrum = zubstrum or {}
 local ATLETTER = luatexbase.registernumber("catcodetable@atletter")
 local function emit(s) tex.sprint(ATLETTER, s) end
 
-local GLYPH = { D = "$\\downarrow$", U = "$\\uparrow$", x = "$\\times$", ["-"] = "" }
+local GLYPH = { D = "\\zub@strumD{}", U = "\\zub@strumU{}", x = "\\zub@strumx{}", ["-"] = "\\zub@strumskip{}" }
 
 local function warn(msg)
   emit("\\PackageWarning{zubuvzpevnik}{Song '\\songtitle': "
@@ -37,6 +37,7 @@ function zubstrum.draw(pattern, num, den)
   if bad then
     warn("strum " .. written .. " has '" .. bad .. "', only D U x - are known")
   end
+  if #pattern == 0 then warn("strum " .. written .. " has no strokes") end
   local group, slots = measure(unit, num, den)
   if slots and #pattern % slots ~= 0 then
     warn("strum " .. written .. " has " .. #pattern .. " strokes, not a whole number of "
