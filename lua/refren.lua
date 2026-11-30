@@ -86,3 +86,14 @@ function zubchorus.reminder(s, extra, lead)
   if extra and extra ~= "" then extra = " " .. extra else extra = "" end
   tex.sprint(-2, lead .. line .. "..." .. extra .. role)
 end
+
+-- A written part's \plus lines, from the first one on: printed with it (braces
+-- dropped, so the chord reader sees their text) but left out of its repeats.
+local PLUS = "\r[ \t]*\\plus[ {]"
+function zubchorus.core(s)
+  local at = s:find(PLUS)
+  tex.sprint(-2, at and s:sub(1, at) or s)
+end
+function zubchorus.shown(s)
+  tex.sprint(-2, (s:gsub("\\plus%s*(%b{})", function(b) return "\\plus " .. b:sub(2, -2) end)))
+end

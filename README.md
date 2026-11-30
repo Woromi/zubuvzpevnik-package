@@ -231,6 +231,17 @@ The most recently defined chorus of the song is the one repeated; a song starts 
 
 **Extra lines after a repeat.** A chorus that sometimes ends with an extra line — the last line sung twice, a tag — needs no second copy: `\plus{line}` right after `\insertchorus`, `\insertchorus*` (after its `\[chord]` and `\rep{n}`, if any) or any `\insertX`/`\insertX*` adds that line to the repeat, marked **+** in the label style and hung left of the text, which starts at the chorus's indent. Its chords show wherever chords show — also under a reminder, which keeps its own line chordless. Several `\plus` in a row add several lines, the **+** on the first. The look-ahead skips line breaks but not a blank line, and a `\plus` anywhere else is an error.
 
+The other way round, when the chorus as first written carries a line its repeats do not: put that line in the chorus as a `\plus{…}` line. It prints with **+** there and is left out of every `\insertchorus` / `\insertchorus*`. `\plus` lines go last — from the first one on, the rest of the part is left out. The same works in any `\beginX` … `\endX` of a repeatable part.
+
+```latex
+\beginchorus
+    \[C]Refrén první řádek,
+    \[G]Refrén druhý řádek
+    \plus{Jen \[Am]poprvé}
+\endchorus
+\insertchorus   % => the two lines, without the "+" one
+```
+
 ```latex
 \insertchorus*\plus{Last line \[Am]again}   % => "R:  Refrén první řádek..."
                                            %    "  + Last line again" (Am above)

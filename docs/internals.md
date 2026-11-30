@@ -942,6 +942,14 @@ restores it at its start; a full repeat needs no restoring. The **+** is
 gets one. The public `\plus` itself is only an error: the look-ahead stops at a
 blank line, and a misplaced line should fail, not vanish.
 
+**Inside a written part.** The capture (`\zub@plus@split`, for the chorus and
+`\beginX` alike) keeps two strings. `zubchorus.core` in `lua/refren.lua` cuts
+the detokenized body at the first line starting with `\plus` — what every
+repeat, full or reminder, reads. `zubchorus.shown` keeps the whole body but
+rewrites each `\plus {…}` to `\plus …` without the braces, for the same
+catcode reason as above; the part is typeset once from that, with `\plus`
+armed and no state to restore.
+
 ### Repeatable parts
 
 `\newSongPartType*` gives a verse-based part the chorus's source capture
