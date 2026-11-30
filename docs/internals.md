@@ -923,6 +923,25 @@ that window. The unnumbered "latest chorus" strings are cleared from a hook on
 `\SB@@@beginsong`; before that, a song's `\insertchorus` reprinted the previous
 song's chorus.
 
+### Plus lines
+
+`\plus{line}` after a repeat is read by `\zub@plus@read`, an `\@ifnextchar\plus`
+loop run last — after the reminder's lead chord and `\rep` in `\zub@short@tail`,
+or straight after `[n][setup]` for a full repeat; `\insertX`/`\insertX*` share
+it. Each argument is read with `#` at catcode 12, as the chorus capture does, and
+appended to the stored string after a catcode-12 CR as `\plus ` plus the
+detokenized text — **without braces**. Inside the repeat `\plus` is let to
+`\zub@plus@line` (the setup's `\zub@plus@arm`), which takes no argument, so the
+`songs` chord reader sees the text as an ordinary line; a braced argument
+freezes catcodes, and a `C#m` in it broke on the parameter `#`.
+
+A reminder replays behind `\chordsoff\multivoiceoff`, so `\zub@plus@keep`
+records the chord and multi-voice state around the repeat first and the plus line
+restores it at its start; a full repeat needs no restoring. The **+** is
+`\llap`ped, so the text stays at the chorus's indent; only the first plus line
+gets one. The public `\plus` itself is only an error: the look-ahead stops at a
+blank line, and a misplaced line should fail, not vanish.
+
 ### Repeatable parts
 
 `\newSongPartType*` gives a verse-based part the chorus's source capture

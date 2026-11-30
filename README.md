@@ -229,6 +229,16 @@ The captured chorus can be reprinted later without retyping it:
 
 The most recently defined chorus of the song is the one repeated; a song starts with none, so a repeat never reaches back into the previous song. Put `\beginchorus` on its own line. (Defined in `songpart/refren.cfg`.)
 
+**Extra lines after a repeat.** A chorus that sometimes ends with an extra line — the last line sung twice, a tag — needs no second copy: `\plus{line}` right after `\insertchorus`, `\insertchorus*` (after its `\[chord]` and `\rep{n}`, if any) or any `\insertX`/`\insertX*` adds that line to the repeat, marked **+** in the label style and hung left of the text, which starts at the chorus's indent. Its chords show wherever chords show — also under a reminder, which keeps its own line chordless. Several `\plus` in a row add several lines, the **+** on the first. The look-ahead skips line breaks but not a blank line, and a `\plus` anywhere else is an error.
+
+```latex
+\insertchorus*\plus{Last line \[Am]again}   % => "R:  Refrén první řádek..."
+                                           %    "  + Last line again" (Am above)
+\insertchorus* \rep{2}
+\plus{First extra \[G]line}
+\plus{second extra \[D]line}
+```
+
 **Several choruses.** A song with two different choruses numbers them: `\beginchorus[1]` … `\beginchorus[2]` (or `\begin{chorus}[2]`) print as **R1:** and **R2:**, and `\insertchorus[2]` / `\insertchorus*[2]` repeat chorus 2 by number. A plain `\insertchorus` still repeats the most recent one, with its number. Numbering is opt-in: a chorus that comes back with new words is still the same chorus, so an unnumbered one stays **R:**, and writing `\beginchorus[2]` again replaces what chorus 2 repeats.
 
 ```latex
