@@ -391,6 +391,18 @@ song without `met` gets an explicit `\meter{}{}`: otherwise every song with
 measure bars would show 4/4 at its first bar whether it is in 4/4 or not.
 `checksongs.py` warns on a song with bars and no `met`.
 
+songs shows a pending meter at the next `\mbar` only, so an instrumental line
+opening with a repeat sign (`\lrep \[Am] | …`) used to get it at its second
+bar. In a chords-only part `\lrep` is a bar line, so `\chordsonly`
+(`instrumental.cfg`) puts `\zub@lrepmeter` before it, showing the meter there
+first. Elsewhere `\lrep … \rrep` usually marks repeated lyrics, not bars, so
+it is left alone — a pending meter there belongs to a later instrumental.
+`\zub@lrepmeter` is `\SB@makembar`'s stack with its bar line made zero-width
+(`\zub@mbarrule`), since the repeat sign draws its own bars, and a 1.5pt kern
+after it. It calls `\SB@makembar` rather than `\SB@mbar`, which songs `\let`
+to an unpatched copy at option time and instrumentals box to 0.5em, and checks
+`\ifmeasures` itself.
+
 The macros holding the fragments (`\key`, `\tuning`, `\tempo`, `\original`,
 `\usedchords`, `\sourcelink`) are unprefixed. `songs` defines none of these — if
 it did, we would be using its version instead of a second one — and each is a

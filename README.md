@@ -62,7 +62,7 @@ Keys go in the optional `[...]` argument of `\beginsong`. All are optional excep
 | `key` | Musical key — see below. |
 | `tun` | Instrument tuning. A uniform detuning (`E\flat A\flat D\flat G\flat B\flat E\flat`, or `Half-step down`) transposes every shape you finger, so it counts towards `key`; a drop tuning like `D A D G B E` retunes one string and does not. |
 | `tem` | Tempo. |
-| `met` | Meter, e.g. `3/4` (both numbers positive, or the build stops); shown at the song's first measure bar. No `met` shows none (not `songs`' default 4/4). A song whose meter changes has no `met`: every meter, the first included, is a `\meter{n}{d}` in the body where it applies. |
+| `met` | Meter, e.g. `3/4` (both numbers positive, or the build stops); shown at the song's first measure bar, or at an instrumental's opening repeat sign (`\lrep`). No `met` shows none (not `songs`' default 4/4). A song whose meter changes has no `met`: every meter, the first included, is a `\meter{n}{d}` in the body where it applies. |
 | `cap` | Capo fret, e.g. `2`; the same as `\capo{2}` at the top of the song. A song whose capo moves has no `cap`: every `\capo{n}`, the first included, stays in the body. |
 | `str` | Strumming patterns as `\strum` commands, e.g. `str={\strum{}{D-DU-UDU} \strum{R}{DUDUDUDU}}` — see below. |
 | `ori` | Original song (for covers / translations). |
